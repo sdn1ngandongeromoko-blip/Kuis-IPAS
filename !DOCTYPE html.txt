@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Kuis Lucu IPA & IPS SD</title>
+
+<style>
+body {
+    font-family: Comic Sans MS, Arial;
+    background: linear-gradient(#a8edea, #fed6e3);
+    text-align: center;
+}
+.container {
+    background: white;
+    margin: 20px auto;
+    padding: 20px;
+    width: 85%;
+    border-radius: 20px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+}
+button {
+    padding: 10px 20px;
+    margin: 8px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    background: #ffb703;
+    font-size: 16px;
+}
+button:hover {
+    background: #fb8500;
+}
+.choice {
+    display: block;
+    margin: 8px auto;
+    width: 70%;
+}
+.correct {
+    animation: pop 0.6s;
+    color: green;
+    font-size: 22px;
+}
+.wrong {
+    animation: shake 0.4s;
+    color: red;
+    font-size: 22px;
+}
+@keyframes pop {
+    50% {transform: scale(1.3);}
+}
+@keyframes shake {
+    25% {transform: translateX(-5px);}
+    50% {transform: translateX(5px);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUDIO -->
+<audio id="soundCorrect" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+<audio id="soundWrong" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+
+<!-- START -->
+<div class="container" id="start">
+    <h1>🐯 KUIS LUCU IPA & IPS SD 🦄</h1>
+    <p>Nama Pemain:</p>
+    <input id="name" placeholder="Nama Kamu"><br><br>
+
+    <p>Pilih Level Kelas:</p>
+    <select id="level">
+        <option value="easy">Kelas 1–2</option>
+        <option value="medium">Kelas 3–4</option>
+        <option value="hard">Kelas 5–6</option>
+    </select><br><br>
+
+    <button onclick="startGame()">Mulai Game 🎮</button>
+</div>
+
+<!-- QUIZ -->
+<div class="container" id="quiz" style="display:none;">
+    <img id="maskot" src="https://i.imgur.com/0y8Ftya.png" width="120"><br>
+    <h2 id="question"></h2>
+    <div id="choices"></div>
+    <p id="feedback"></p>
+    <p>Skor: <span id="score">0</span></p>
+</div>
+
+<!-- END -->
+<div class="container" id="end" style="display:none;">
+    <h2>🎉 Game Selesai 🎉</h2>
+    <p>Nama: <span id="player"></span></p>
+    <p>Skor Akhir: <span id="finalScore"></span></p>
+    <button onclick="location.reload()">Main Lagi 🔄</button>
+</div>
+
+<script>
+const allQuestions = [
+{q:"Bumi berbentuk?", a:["Datar","Bulat","Kotak","Segitiga"], c:1, level:"easy"},
+{q:"Hewan pemakan tumbuhan disebut?", a:["Karnivora","Herbivora","Omnivora","Insektivora"], c:1, level:"easy"},
+{q:"Sampah dibuang ke?", a:["Sungai","Jalan","Tempat sampah","Kebun"], c:2, level:"easy"},
+
+{q:"Ekosistem adalah hubungan antara?", a:["Makhluk hidup dan lingkungannya","Manusia dan mesin","Air dan tanah","Hewan saja"], c:0, level:"medium"},
+{q:"Lapisan bumi paling luar adalah?", a:["Inti","Mantel","Kerak","Magma"], c:2, level:"medium"},
+{q:"Contoh pekerjaan di pantai?", a:["Petani","Nelayan","Guru","Penambang"], c:1, level:"medium"},
+
+{q:"Jaring-jaring makanan adalah?", a:["Satu rantai makanan","Hubungan beberapa rantai makanan","Makanan manusia","Makanan hewan"], c:1, level:"hard"},
+{q:"Pusat tata surya adalah?", a:["Bumi","Bulan","Matahari","Mars"], c:2, level:"hard"},
+{q:"Cara melindungi hewan langka?", a:["Berburu","Menjual","Menjaga habitat","Memindahkan"], c:2, level:"hard"},
+];
+
+let questions = [];
+let index = 0;
+let score = 0;
+let playerName = "";
+
+function startGame() {
+    playerName = document.getElementById("name").value;
+    let level = document.getElementById("level").value;
+    if (!playerName) return alert("Masukkan nama dulu 😊");
+
+    questions = allQuestions.filter(q => q.level === level)
+        .sort(()=>0.5-Math.random()).slice(0,10);
+
+    document.getElementById("start").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+    showQuestion();
+}
+
+function showQuestion() {
+    if (index >= questions.length) return endGame();
+    let q = questions[index];
+    document.getElementById("question").innerText = q.q;
+    document.getElementById("choices").innerHTML = q.a.map((c,i)=>
+        `<button class="choice" onclick="check(${i})">${c}</button>`
+    ).join("");
+}
+
+function check(ans) {
+    let q = questions[index];
+    let fb = document.getElementById("feedback");
+    let maskot = document.getElementById("maskot");
+
+    if (ans === q.c) {
+        score += 10;
+        fb.innerHTML = "🎉 BENAR! Pintar sekali!";
+        fb.className = "correct";
+        maskot.src = "https://i.imgur.com/f9XnF5P.png";
+        document.getElementById("soundCorrect").play();
+    } else {
+        fb.innerHTML = "😢 SALAH! Jangan menyerah!";
+        fb.className = "wrong";
+        maskot.src = "https://i.imgur.com/9kQpF0L.png";
+        document.getElementById("soundWrong").play();
+    }
+
+    document.getElementById("score").innerText = score;
+    index++;
+    setTimeout(()=>{ fb.innerHTML=""; showQuestion(); },1200);
+}
+
+function endGame() {
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("end").style.display = "block";
+    document.getElementById("player").innerText = playerName;
+    document.getElementById("finalScore").innerText = score;
+}
+</script>
+
+</body>
+</html>
+
